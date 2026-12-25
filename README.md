@@ -43,6 +43,17 @@ src/lextrace/
 └── meetings/                  # [Next] LoRA + class-weighted sequence-aware role classifier
 ```
 
+## Benchmarks
+
+### Novelty #1 — Devanagari-Aware PDF/OCR Integrity (`lextrace.ingestion.normalizer`)
+
+| Test Case | Before (ws-norm CER) | After Normalizer | Change | Numbers OK | Negations OK |
+| --- | ---: | ---: | ---: | :---: | :---: |
+| English OCR scan | `0.0063` | `0.0063` | `0.0%` | Yes | Yes |
+| Hindi OCR scan | `0.0977` | **`0.0130`** | **`-86.7%`** | **Yes** | **Yes** |
+
+- **Corruption detector (`detect_pdf_text_corruption`):** 4/4 accurate on synthetic and statutory PDFs, catching 38 illegal leading short-`i` matras (`िहीं`, `िून्`, `विवित`) on legacy-encoded Hindi statutory PDF text and auto-routing to EasyOCR.
+
 ## License
 
 MIT

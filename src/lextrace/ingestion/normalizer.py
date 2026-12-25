@@ -85,15 +85,21 @@ def normalize_legal_text(
     *,
     deva_digits_to_ascii: bool = True,
     pipe_to_danda: bool = True,
+    fix_digit_letter_o: bool = True,
     collapse_whitespace: bool = True,
 ) -> str:
     """Apply canonical, reversible normalization while preserving semantic characters."""
     out = unicodedata.normalize("NFC", text)
     if deva_digits_to_ascii:
         out = out.translate(_DEVA_TO_ASCII)
-    if pipe_to_danda:
-        # Replace OCR pipe artifacts directly after Hindi characters with Devanagari danda
-        out = re.sub(r"(?<=[\u0900-\u097f])\s*\|", "।", out)
+    if fix_digit_letter_o:
+        # Repair OCR letter 'O'/'o' sandwiched between digits (e.g., '2O26' -> '2026')
+        out = re.sub(r"(?<=\d)[Oo](?=\d)", "0", out)
+    has_deva = bool(re.search(r"[\u0900-\u097f]", out))
+    if pipe_to_danda and has_deva:
+        # Replace OCR pipe or stray capital 'I' directly after Hindi words or digits with Devanagari danda
+        out = re.sub(r"(?<=[\u0900-\u097f0-9])\s*\|", "।", out)
+        out = re.sub(r"(?<=[\u0900-\u097f])I(?=\s|$)", "।", out)
     if collapse_whitespace:
         out = re.sub(r"\s+", " ", out).strip()
     return out

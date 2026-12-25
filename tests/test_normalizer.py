@@ -45,3 +45,11 @@ def test_meaning_preservation_matches_deva_digits_after_norm():
     assert res["numbers_preserved"] is True
     assert res["negations_preserved"] is True
     assert res["alarm"] is False
+
+
+def test_digit_letter_o_and_hindi_trailing_i_repair():
+    ocr = "यह पृष्ठ हैI चालान संख्या OCR 2O26-004| राशि ४,८०,००० रुपये|"
+    out = normalize_legal_text(ocr)
+    assert "है।" in out
+    assert "2026-004।" in out
+    assert "4,80,000 रुपये।" in out
