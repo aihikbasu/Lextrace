@@ -3,6 +3,7 @@
 
   <br/><br/>
 
+  [![Live Demo](https://img.shields.io/badge/Live_Demo-Streamlit_Cloud-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://lextrace-lzkijcu7escfa6dkcnqtjd.streamlit.app/)
   [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
   [![PyTorch](https://img.shields.io/badge/PyTorch-2.4%2B-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
   [![FastAPI](https://img.shields.io/badge/FastAPI-Microservice-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -15,6 +16,7 @@
   </p>
 
   <p align="center">
+    <a href="https://lextrace-lzkijcu7escfa6dkcnqtjd.streamlit.app/"><b>🚀 Try Live Demo</b></a> •
     <a href="#-verified-benchmarks">Benchmarks</a> •
     <a href="#-architecture">Architecture</a> •
     <a href="#-all-9-engineering-novelties">9 Novelties</a> •
