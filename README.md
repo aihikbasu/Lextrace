@@ -54,6 +54,16 @@ src/lextrace/
 
 - **Corruption detector (`detect_pdf_text_corruption`):** 4/4 accurate on synthetic and statutory PDFs, catching 38 illegal leading short-`i` matras (`िहीं`, `िून्`, `विवित`) on legacy-encoded Hindi statutory PDF text and auto-routing to EasyOCR.
 
+### Novelty #2 — SQLite FTS5 + Query-Aware Adaptive Hybrid Retrieval (`lextrace.retrieval`)
+
+Benchmarked across 10 legal evaluation queries on **244 records / 1,000,000 words / 5,617 chunks** (`FTS5` index built in **0.43s**, **14.4 MB** on disk):
+
+| Retriever | Doc R@5 | Doc MRR@5 | Passage R@5 | Passage MRR@5 | Mean Sparse Latency |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fixed Hybrid RRF (`BM25Okapi + Dense`) | `1.0000` | `0.8583` | `0.6500` | `0.5700` | `22.73 ms` |
+| **SQLite FTS5 BM25 only (Porter + Unicode61)** | `1.0000` | **`0.9333`** | **`0.8000`** | **`0.6833`** | **`13.74 ms` (-39.6%)** |
+| **Adaptive Hybrid (`FTS5 + Dense + Q-RRF`)** | `1.0000` | **`0.8833`** (+0.025) | **`0.8000`** (+0.150) | **`0.6533`** (+0.083) | **`13.74 ms`** |
+
 ## License
 
 MIT
