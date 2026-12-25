@@ -64,6 +64,13 @@ Benchmarked across 10 legal evaluation queries on **244 records / 1,000,000 word
 | **SQLite FTS5 BM25 only (Porter + Unicode61)** | `1.0000` | **`0.9333`** | **`0.8000`** | **`0.6833`** | **`13.74 ms` (-39.6%)** |
 | **Adaptive Hybrid (`FTS5 + Dense + Q-RRF`)** | `1.0000` | **`0.8833`** (+0.025) | **`0.8000`** (+0.150) | **`0.6533`** (+0.083) | **`13.74 ms`** |
 
+### Novelty #3 — Hybrid NLI + Symbolic Claim Verifier (`lextrace.verify`)
+
+Two-stage legal claim verification combining:
+- **Stage 0 (Tenant Isolation):** Blocks cross-tenant citations *before* inspecting or exposing passage text.
+- **Stage 1 (Symbolic Checks):** Canonical Devanagari/Indian-comma currency parsing (`४,८०,०००` == `480,000`), ISO/word/slash date normalization, court-vs-party attribution checks, missing-date denials, and public-authority scope guards.
+- **Stage 2 (Neural NLI + Calibrated Abstention):** Pluggable Cross-Encoder NLI (`cross-encoder/nli-deberta-v3-small`) returning `supported`, `unsupported`, or `needs_review` when confidence or margin falls below threshold.
+
 ## License
 
 MIT
