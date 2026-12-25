@@ -1,8 +1,12 @@
 """Scalable SQLite FTS5 inverted-index sparse retriever with metadata & tenant filtering.
 
-Replaces in-memory Python BM25Okapi pickles with disk-backed SQLite FTS5 BM25 search,
-dramatically reducing RAM footprint and startup time while enforcing hard tenant
-and metadata filters directly in SQL.
+v2 upgrades from minute-level IR audit:
+1. Compound/hyphenated legal term expansion ('time-barred' -> '"time barred" OR "timebarred"').
+2. Quoted adjacent phrase clauses for statutory citations & legal terms of art ('"section 74"').
+3. Meta-research stopword filtering so long petition-derived queries stay sharp.
+4. Incremental bulk_index(clear=False) primary-key safety (no UNIQUE collisions).
+5. Thread-safe SQLite connection flag (check_same_thread=False) + context manager support.
+6. Transparent null-date handling via include_unknown_dates & diagnostic counts.
 """
 from __future__ import annotations
 
@@ -20,34 +24,82 @@ _STOPWORDS = {
     "what", "who", "how", "does", "do", "did", "can", "may", "must", "shall",
     "not", "no", "into", "than", "then", "any", "such", "under", "about", "has",
     "have", "had", "there", "their", "they", "them", "he", "him", "his", "but",
+    # Meta-research phrasing stopwords that dilute long petition-derived queries
+    "uploaded", "find", "relevant", "material", "including", "supporting",
+    "limiting", "describe", "discuss", "supplied", "extract",
 }
 _TOKEN_RE = re.compile(r"[a-z0-9]+", re.IGNORECASE)
+_HYPHEN_TERM_RE = re.compile(r"\b([a-z]{2,})-([a-z]{2,}(?:-[a-z]{2,})*)\b", re.IGNORECASE)
+_STATUTE_PHRASE_RE = re.compile(r"\b(section|sec|article|clause|rule|order)\.?\s+(\d+[a-z]?)\b", re.IGNORECASE)
+_KEY_LEGAL_PHRASES = (
+    "no dues",
+    "ex facie",
+    "time barred",
+    "liquidated damages",
+    "discharge voucher",
+    "final bill",
+    "full and final",
+    "arbitration agreement",
+    "pre estimate",
+    "reasonable compensation",
+)
 
 
 def build_fts5_query(question: str) -> str:
-    """Convert natural-language question into a safe FTS5 OR-query with legal stopword removal."""
-    tokens = [t for t in _TOKEN_RE.findall(question.lower()) if t not in _STOPWORDS and len(t) > 1]
-    # Deduplicate while preserving order
+    """Build an FTS5 query combining clean tokens, dehyphenated compounds, and legal phrases."""
+    q_low = question.lower()
+    clauses: list[str] = []
     seen: set[str] = set()
-    uniq = []
-    for t in tokens:
-        if t not in seen:
-            seen.add(t)
-            uniq.append(t)
-    if not uniq:
-        return ""
-    return " OR ".join(f'"{t}"' for t in uniq[:32])
+
+    def _add(clause: str) -> None:
+        if clause not in seen:
+            seen.add(clause)
+            clauses.append(clause)
+
+    # 1. Exact statutory phrase clauses (e.g., "section 74")
+    for kind, num in _STATUTE_PHRASE_RE.findall(q_low):
+        _add(f'"{kind} {num}"')
+
+    # 2. Legal multi-word phrase clauses present in query
+    q_space = re.sub(r"[-]+", " ", q_low)
+    for phrase in _KEY_LEGAL_PHRASES:
+        if phrase in q_space:
+            _add(f'"{phrase}"')
+
+    # 3. Hyphenated compound expansion (e.g., time-barred -> "time barred" & "timebarred")
+    for m in _HYPHEN_TERM_RE.finditer(q_low):
+        parts = m.group(0).split("-")
+        spaced = " ".join(parts)
+        joined = "".join(parts)
+        _add(f'"{spaced}"')
+        _add(f'"{joined}"')
+
+    # 4. Standard content tokens (deduplicated, meta-stopwords removed)
+    for t in _TOKEN_RE.findall(q_low):
+        if t in _STOPWORDS or len(t) <= 1:
+            continue
+        _add(f'"{t}"')
+        if len(clauses) >= 36:
+            break
+
+    return " OR ".join(clauses)
 
 
 class SQLiteFTS5Store:
-    """Disk-backed FTS5 BM25 store with metadata and multi-tenant isolation."""
+    """Disk-backed, thread-safe FTS5 BM25 store with metadata and multi-tenant isolation."""
 
     def __init__(self, db_path: str | Path) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(str(self.db_path))
+        self.conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self._init_schema()
+
+    def __enter__(self) -> "SQLiteFTS5Store":
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        self.close()
 
     def _init_schema(self) -> None:
         self.conn.executescript(
@@ -80,16 +132,21 @@ class SQLiteFTS5Store:
         self.conn.commit()
 
     def bulk_index(self, chunks: list[dict[str, Any]], *, clear: bool = True) -> int:
-        """Insert chunks and populate the FTS5 inverted index inside a single transaction."""
+        """Insert chunks safely (supports both full rebuild and incremental append)."""
         cur = self.conn.cursor()
         if clear:
             cur.execute("DELETE FROM chunks_fts")
             cur.execute("DELETE FROM chunks")
+            start_idx = 0
+        else:
+            row = cur.execute("SELECT COALESCE(MAX(chunk_idx) + 1, 0) FROM chunks").fetchone()
+            start_idx = int(row[0])
+
         rows = []
-        for idx, ch in enumerate(chunks):
+        for offset, ch in enumerate(chunks):
             rows.append(
                 (
-                    idx,
+                    start_idx + offset,
                     ch["chunk_id"],
                     ch["document_id"],
                     ch.get("tenant_id") or ch.get("scope") or PUBLIC_SCOPE,
@@ -115,6 +172,17 @@ class SQLiteFTS5Store:
         self.conn.commit()
         return len(rows)
 
+    def count_null_dates(self, *, active_tenant: str | None = None) -> int:
+        """Return number of chunks with unknown (NULL) decision_date for audit transparency."""
+        if active_tenant:
+            row = self.conn.execute(
+                "SELECT COUNT(*) FROM chunks WHERE decision_date IS NULL AND (tenant_id = ? OR tenant_id = ?)",
+                (PUBLIC_SCOPE, active_tenant),
+            ).fetchone()
+        else:
+            row = self.conn.execute("SELECT COUNT(*) FROM chunks WHERE decision_date IS NULL").fetchone()
+        return int(row[0])
+
     def search(
         self,
         query: str,
@@ -122,6 +190,7 @@ class SQLiteFTS5Store:
         top_k: int = 20,
         active_tenant: str | None = None,
         filters: dict[str, Any] | None = None,
+        include_unknown_dates: bool = False,
     ) -> list[dict[str, Any]]:
         """Run BM25 search via SQLite FTS5, enforcing tenant & metadata filters in SQL."""
         fts_query = build_fts5_query(query)
@@ -143,7 +212,10 @@ class SQLiteFTS5Store:
                 where_clauses.append("c.document_type = ?")
                 params.append(filters["document_type"])
             if filters.get("decision_date_to") is not None:
-                where_clauses.append("(c.decision_date IS NOT NULL AND c.decision_date <= ?)")
+                if include_unknown_dates:
+                    where_clauses.append("(c.decision_date IS NULL OR c.decision_date <= ?)")
+                else:
+                    where_clauses.append("(c.decision_date IS NOT NULL AND c.decision_date <= ?)")
                 params.append(filters["decision_date_to"])
 
         params.append(top_k)
@@ -162,7 +234,6 @@ class SQLiteFTS5Store:
         cur = self.conn.execute(sql, params)
         results = []
         for row in cur.fetchall():
-            # SQLite bm25() returns negative values where lower = better; negate for standard higher = better
             results.append(
                 {
                     "chunk_idx": row["chunk_idx"],
@@ -177,7 +248,7 @@ class SQLiteFTS5Store:
                     "word_count": row["word_count"],
                     "text": row["text"],
                     "score": round(-float(row["raw_bm25"]), 6),
-                    "method": "sqlite_fts5_bm25",
+                    "method": "sqlite_fts5_bm25_v2",
                 }
             )
         return results
