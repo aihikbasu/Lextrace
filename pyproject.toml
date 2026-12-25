@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lextrace"
+version = "0.1.0"
+description = "Citation-grounded multilingual legal RAG, Devanagari-safe OCR, and claim verification engine."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "Aihik Basu"}]
+dependencies = [
+    "pymupdf>=1.24.0",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "scikit-learn>=1.5.0",
+    "rank-bm25>=0.2.2",
+    "networkx>=3.3",
+    "psutil>=6.0.0",
+    "streamlit>=1.38.0",
+]
+
+[project.optional-dependencies]
+ml = [
+    "torch>=2.4.0",
+    "transformers>=4.44.0",
+    "sentence-transformers>=3.0.0",
+    "easyocr>=1.7.1",
+    "peft>=0.12.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/aihikbasu/Lextrace"
+Repository = "https://github.com/aihikbasu/Lextrace"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
