@@ -1,0 +1,26 @@
+{
+  "total_rows": 64,
+  "distinct_questions": 16,
+  "distinct_originating_families": 16,
+  "train_fold_rows": 48,
+  "val_fold_rows": 16,
+  "val_questions": 4,
+  "val_families": [
+    "family-1550bf593cef4f4c",
+    "family-4476441500ea02bc",
+    "family-c72cfdea72eb5d56",
+    "family-dacf4706b6cc6916"
+  ],
+  "label_counts": {
+    "1_relevant": 16,
+    "0_irrelevant": 48
+  },
+  "hard_negative_count": 32,
+  "leakage_check": {
+    "status": "passed",
+    "checked_rows": 64,
+    "forbidden_docs_checked": 43,
+    "forbidden_families_checked": 40,
+    "ref_fingerprints_checked": 22
+  }
+}

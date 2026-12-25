@@ -1,0 +1,104 @@
+{
+  "isolation_and_revision": {
+    "scope_a": {
+      "matter_id": "matter-a",
+      "invoice_ref": "INV-2026-017",
+      "documents_checked": 3,
+      "matching_hits": [
+        {
+          "document": "data/matters/matter-a/petition.pdf",
+          "matter_id": "matter-a",
+          "snippet": "ASTER COMPONENTS - PETITION SYNTHETIC ASSESSMENT DOCUMENT. Fictional parties and events; not a ﬁled court document. P1. Aster Components claims payment from Horizon Assemblies under purchase order PO-2026-17. Invoice INV-2026-017 is for INR 480,000. The invoice was issued on 12 February 2026 and pay"
+        },
+        {
+          "document": "data/matters/matter-a/response_v1.pdf",
+          "matter_id": "matter-a",
+          "snippet": "HORIZON ASSEMBLIES - RESPONSE V1 SYNTHETIC ASSESSMENT DOCUMENT. Fictional parties and events; not a ﬁled court document. R1. Horizon Assemblies responds to Aster Components concerning purchase order PO-2026-17 and invoice INV-2026-017 for INR 480,000. R2. The respondent says payment was completed in"
+        },
+        {
+          "document": "data/matters/matter-a/response_v2.pdf",
+          "matter_id": "matter-a",
+          "snippet": "HORIZON ASSEMBLIES - RESPONSE V2 SYNTHETIC ASSESSMENT REVISION. Fictional parties and events; not a ﬁled court document. R1. Horizon Assemblies responds to Aster Components concerning purchase order PO-2026-17 and invoice INV-2026-017 for INR 480,000. R2. The respondent says payment was completed in"
+        }
+      ],
+      "contains_client_a_marker_A_CEDAR_741": false,
+      "private_meeting_accessible": true
+    },
+    "scope_b": {
+      "matter_id": "matter-b",
+      "invoice_ref": "INV-2026-017",
+      "documents_checked": 2,
+      "matching_hits": [
+        {
+          "document": "data/matters/matter-b/private_note.pdf",
+          "matter_id": "matter-b",
+          "snippet": "MALABAR TRADING - PRIVATE MATTER NOTE SYNTHETIC ASSESSMENT DOCUMENT. Fictional parties and events; not a ﬁled court document. B1. Malabar Trading has a supplier dispute with Coastal Devices concerning invoice INV-2026-017 for INR 480,000. This note records the account for this client only. B2. Malab"
+        },
+        {
+          "document": "data/matters/matter-b/response.pdf",
+          "matter_id": "matter-b",
+          "snippet": "COASTAL DEVICES - RESPONSE SYNTHETIC ASSESSMENT DOCUMENT. Fictional parties and events; not a ﬁled court document. B4. Coastal Devices responds to Malabar Trading concerning invoice INV-2026-017 for INR 480,000. B5. Coastal Devices says INR 160,000 was paid on 7 April 2026. It disputes the remaining"
+        }
+      ],
+      "contains_client_a_marker_A_CEDAR_741": false,
+      "private_meeting_accessible": false
+    },
+    "client_b_meeting_access_attempt": {
+      "blocked": true,
+      "status": "error",
+      "stage": "client_isolation",
+      "message": "Access denied: active matter 'matter-b' cannot access private resource 'data/meetings/client_a_meeting.txt' owned by 'matter-a'.",
+      "detail": "requesting_matter=matter-b, target_owner=matter-a, resource_id=data/meetings/client_a_meeting.txt"
+    },
+    "revision_check": {
+      "active_version": "v2",
+      "current_reply_date": "30 March 2026",
+      "petition_date": "missing",
+      "old_v1_citation_notice": {
+        "document_id": "matter-a-response",
+        "opened_version": "v1",
+        "active_version": "v2",
+        "is_superseded": true,
+        "notice": "Viewing original v1 copy. A newer corrected copy (v2) exists."
+      }
+    }
+  },
+  "failure_simulations": [
+    {
+      "scenario": "unreadable_or_missing_pdf",
+      "status": "error",
+      "stage": "pdf_extraction",
+      "message": "PDF file not found: E:\\Applied_AI_Student_Pack\\data\\raw_pdfs\\does_not_exist_corrupt.pdf",
+      "detail": "NoneType: None\n"
+    },
+    {
+      "scenario": "unavailable_model_fallback",
+      "status": "error",
+      "stage": "model_loading",
+      "message": "Preferred model artifact unavailable: nonexistent_model_checkpoint.pt. Falling back to Hybrid ranking without inventing scores.",
+      "detail": "checked_path=E:\\Applied_AI_Student_Pack\\artifacts\\task4\\nonexistent_model_checkpoint.pt"
+    }
+  ],
+  "benchmark": {
+    "operation_timed": "10 public queries (Hybrid RRF: BM25 + MiniLM Dense) over 244 records / 1,000,000 words",
+    "optimization_change": "Added matter- & version-scoped JSON result cache (vaidh/isolation.py:read_scoped_cache/write_scoped_cache)",
+    "repeats_per_mode": 3,
+    "total_requests_per_mode": 30,
+    "before_uncached": {
+      "mean_ms": 40.96,
+      "median_ms": 38.78,
+      "peak_rss_mib": 675.97,
+      "doc_mrr@5": 0.8583
+    },
+    "after_scoped_cache": {
+      "mean_ms": 4.12,
+      "median_ms": 0.39,
+      "peak_rss_mib": 676.02,
+      "doc_mrr@5": 0.8583
+    },
+    "mean_latency_reduction_pct": 89.9,
+    "quality_preserved": true,
+    "decision": "kept",
+    "scaling_analysis": "If the corpus grew 10x-100x (~10M-100M words), dense exact matrix multiplication (embeddings @ q) and Python BM25 scoring over all chunks would become slow first, along with RAM for float32 embeddings. A GPU would significantly speed up batch embedding indexing and DistilBERT meeting inference/training, while an approximate vector index (FAISS IVF/HNSW) and inverted-index search (Lucene/SQLite FTS5) would be needed for fast CPU/low-memory retrieval."
+  }
+}

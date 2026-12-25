@@ -1,0 +1,8 @@
+{
+  "corpus_records": 244,
+  "corpus_words": 1000000,
+  "total_chunks": 5617,
+  "target_words": 220,
+  "overlap_words": 40,
+  "chunks_path": "artifacts/task1/corpus_chunks.jsonl"
+}

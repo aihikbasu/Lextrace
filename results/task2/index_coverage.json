@@ -1,0 +1,13 @@
+{
+  "indexed_records": 244,
+  "raw_corpus_records": 244,
+  "indexed_words": 1000000,
+  "total_chunks": 5617,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_shape": [
+    5617,
+    384
+  ],
+  "sparse_method": "BM25Okapi",
+  "hybrid_method": "Reciprocal Rank Fusion (k=60)"
+}

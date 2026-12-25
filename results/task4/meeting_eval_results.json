@@ -1,0 +1,265 @@
+{
+  "model_name": "distilbert-base-uncased",
+  "initial_baseline_explanation": "Same DistilBERT encoder loaded with a freshly initialized 12-label linear classification head (no task fine-tuning). Evaluated on the exact same spans, context window, and label mapping.",
+  "context_strategy": "Previous 90 chars + target span + next 60 chars (max_len=112).",
+  "splits": {
+    "train_spans": 3893,
+    "dev_spans": 316,
+    "public_eval_spans": 337
+  },
+  "hyperparameters": {
+    "epochs": 4,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "seed": 42
+  },
+  "best_epoch_on_dev": 4,
+  "best_dev_macro_f1": 0.8245,
+  "training_log": [
+    {
+      "epoch": 1,
+      "train_loss": 1.2407,
+      "dev_macro_f1": 0.8218,
+      "dev_accuracy": 0.8259
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.0707,
+      "dev_macro_f1": 0.8006,
+      "dev_accuracy": 0.8006
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0116,
+      "dev_macro_f1": 0.8089,
+      "dev_accuracy": 0.8165
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0058,
+      "dev_macro_f1": 0.8245,
+      "dev_accuracy": 0.8228
+    }
+  ],
+  "initial_baseline_public_eval": {
+    "macro_f1": 0.007,
+    "accuracy": 0.0386,
+    "total_spans": 337,
+    "per_class": [
+      {
+        "id": 0,
+        "label": "OTHER",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 34
+      },
+      {
+        "id": 1,
+        "label": "FACT",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 41
+      },
+      {
+        "id": 2,
+        "label": "LEGAL_REFERENCE",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 16
+      },
+      {
+        "id": 3,
+        "label": "LEGAL_INTERPRETATION",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 13
+      },
+      {
+        "id": 4,
+        "label": "DOCUMENT_STATUS",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 16
+      },
+      {
+        "id": 5,
+        "label": "ACTION_ITEM",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 58
+      },
+      {
+        "id": 6,
+        "label": "DECISION",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 37
+      },
+      {
+        "id": 7,
+        "label": "RECOMMENDATION",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 45
+      },
+      {
+        "id": 8,
+        "label": "OPEN_QUESTION",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 24
+      },
+      {
+        "id": 9,
+        "label": "RISK",
+        "precision": 0.0438,
+        "recall": 0.9286,
+        "f1": 0.0836,
+        "support": 14
+      },
+      {
+        "id": 10,
+        "label": "SCHEDULED_EVENT",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 16
+      },
+      {
+        "id": 11,
+        "label": "DEADLINE",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 23
+      }
+    ]
+  },
+  "finetuned_public_eval": {
+    "macro_f1": 0.8393,
+    "accuracy": 0.8338,
+    "total_spans": 337,
+    "per_class": [
+      {
+        "id": 0,
+        "label": "OTHER",
+        "precision": 0.587,
+        "recall": 0.7941,
+        "f1": 0.675,
+        "support": 34
+      },
+      {
+        "id": 1,
+        "label": "FACT",
+        "precision": 0.7045,
+        "recall": 0.7561,
+        "f1": 0.7294,
+        "support": 41
+      },
+      {
+        "id": 2,
+        "label": "LEGAL_REFERENCE",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      },
+      {
+        "id": 3,
+        "label": "LEGAL_INTERPRETATION",
+        "precision": 0.9286,
+        "recall": 1.0,
+        "f1": 0.963,
+        "support": 13
+      },
+      {
+        "id": 4,
+        "label": "DOCUMENT_STATUS",
+        "precision": 0.8,
+        "recall": 0.25,
+        "f1": 0.381,
+        "support": 16
+      },
+      {
+        "id": 5,
+        "label": "ACTION_ITEM",
+        "precision": 1.0,
+        "recall": 0.8793,
+        "f1": 0.9358,
+        "support": 58
+      },
+      {
+        "id": 6,
+        "label": "DECISION",
+        "precision": 0.7429,
+        "recall": 0.7027,
+        "f1": 0.7222,
+        "support": 37
+      },
+      {
+        "id": 7,
+        "label": "RECOMMENDATION",
+        "precision": 0.8444,
+        "recall": 0.8444,
+        "f1": 0.8444,
+        "support": 45
+      },
+      {
+        "id": 8,
+        "label": "OPEN_QUESTION",
+        "precision": 0.9167,
+        "recall": 0.9167,
+        "f1": 0.9167,
+        "support": 24
+      },
+      {
+        "id": 9,
+        "label": "RISK",
+        "precision": 0.9333,
+        "recall": 1.0,
+        "f1": 0.9655,
+        "support": 14
+      },
+      {
+        "id": 10,
+        "label": "SCHEDULED_EVENT",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      },
+      {
+        "id": 11,
+        "label": "DEADLINE",
+        "precision": 0.8846,
+        "recall": 1.0,
+        "f1": 0.9388,
+        "support": 23
+      }
+    ]
+  },
+  "macro_f1_delta": 0.8323,
+  "label_order": [
+    "OTHER",
+    "FACT",
+    "LEGAL_REFERENCE",
+    "LEGAL_INTERPRETATION",
+    "DOCUMENT_STATUS",
+    "ACTION_ITEM",
+    "DECISION",
+    "RECOMMENDATION",
+    "OPEN_QUESTION",
+    "RISK",
+    "SCHEDULED_EVENT",
+    "DEADLINE"
+  ]
+}
