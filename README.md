@@ -71,6 +71,12 @@ Two-stage legal claim verification combining:
 - **Stage 1 (Symbolic Checks):** Canonical Devanagari/Indian-comma currency parsing (`४,८०,०००` == `480,000`), ISO/word/slash date normalization, court-vs-party attribution checks, missing-date denials, and public-authority scope guards.
 - **Stage 2 (Neural NLI + Calibrated Abstention):** Pluggable Cross-Encoder NLI (`cross-encoder/nli-deberta-v3-small`) returning `supported`, `unsupported`, or `needs_review` when confidence or margin falls below threshold.
 
+### Novelty #4 — LoRA + Class-Weighted Focal Loss Meeting Classifier (`lextrace.meetings`)
+
+Targets the baseline DistilBERT minority-role bottleneck (`DOCUMENT_STATUS` F1 `0.38` vs. `LEGAL_REFERENCE` `1.00`):
+- **Smoothed inverse-frequency weighting + `FocalLoss(gamma=2.0)`** (`losses.py`) to focus gradients on hard confusable boundaries.
+- **Speaker- & discourse-position context formatting** + **optional PEFT LoRA adapters** (`classifier.py`) with revision/cancellation-aware structured minutes preserving `"not stated"` fields.
+
 ## License
 
 MIT
