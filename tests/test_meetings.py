@@ -39,7 +39,7 @@ def test_structured_minutes_preserves_missing_fields_and_separates_recommendatio
 
 def test_focal_loss_and_class_weights():
     torch = pytest.importorskip("torch")
-    from lextrace.meetings import FocalLoss, compute_class_weights
+    from lextrace.meetings.losses import FocalLoss, compute_class_weights
 
     labels = [0] * 80 + [1] * 15 + [2] * 5
     w = compute_class_weights(labels, num_classes=3, power=0.5, max_weight=4.0)
