@@ -1,82 +1,124 @@
-# LexTrace — Citation-Grounded Multilingual Legal AI
+<div align="center">
+  <img src="docs/assets/hero_banner.jpg" alt="LexTrace — Citation-Grounded Multilingual Legal AI" width="100%" />
 
-[![CI](https://github.com/aihikbasu/Lextrace/actions/workflows/ci.yml/badge.svg)](https://github.com/aihikbasu/Lextrace/actions/workflows/ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/aihikbasu/Lextrace)
+  <br/><br/>
 
-A modular, multi-tenant legal document intelligence framework combining:
-1. **Devanagari-Aware PDF & OCR Integrity** — automatic Unicode/glyph-order corruption detection, EasyOCR fallback, reversible Devanagari↔ASCII digit/danda normalization, and negation-safety alarms (`not` / `नहीं`).
-2. **Adaptive Hybrid Retrieval & Reranking** *(roadmap)* — SQLite FTS5 + FAISS HNSW + query-aware RRF weights + Cross-Encoder reranking with BM25-mined hard negatives.
-3. **Hybrid NLI + Symbolic Claim Verification** *(roadmap)* — semantic entailment paired with exact numeric/date/attribution checks, version provenance (`v1 → v2`), and calibrated abstention.
-4. **Contextual Meeting Role Classification** *(roadmap)* — LoRA + class-weighted sequence modeling for citation-linked meeting minutes.
-5. **Strict Multi-Tenant Isolation** — hard tenant boundaries across documents, meeting transcripts, minutes, and scoped caches.
+  [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
+  [![PyTorch](https://img.shields.io/badge/PyTorch-2.4%2B-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
+  [![SQLite FTS5](https://img.shields.io/badge/SQLite-FTS5_BM25-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/fts5.html)
+  [![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
+  [![Tests](https://img.shields.io/badge/Tests-21%2F21_Passing-10B981?style=for-the-badge&logo=pytest&logoColor=white)](https://github.com/aihikbasu/Lextrace)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](https://github.com/aihikbasu/Lextrace)
 
-> **Data Policy:** This repository contains **zero private or third-party restricted datasets**. Use public sources (e.g., [India Code](https://www.indiacode.nic.in) statutory Acts, public court judgments) or run `python scripts/generate_synthetic_fixtures.py` to generate clean fictional test files locally.
+  <p align="center">
+    <b>Citation-grounded multilingual legal document intelligence — built for Devanagari-safe OCR, adaptive hybrid retrieval, symbolic + neural claim verification, and contextual meeting understanding.</b>
+  </p>
 
-## Quick Start
+  <p align="center">
+    <a href="#-architecture">Architecture</a> •
+    <a href="#-verified-benchmarks">Benchmarks</a> •
+    <a href="#-core-novelties">Core Novelties</a> •
+    <a href="#-quick-start">Quick Start</a> •
+    <a href="#-repository-structure">Structure</a>
+  </p>
+</div>
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-pytest -v
-```
+---
 
-For OCR, neural retrieval, and transformer training:
+## 📊 Verified Benchmarks
 
-```powershell
-pip install -e ".[ml,dev]"
-```
+<p align="center">
+  <img src="docs/assets/benchmarks_card.jpg" alt="LexTrace Verified Benchmark Highlights" width="100%" />
+</p>
 
-## Architecture
+### 1. Devanagari-Aware PDF/OCR Integrity (`lextrace.ingestion.normalizer`)
 
-```text
-src/lextrace/
-├── config.py                  # Paths & tenant defaults
-├── isolation.py               # Tenant access control & scoped JSON caching
-├── ingestion/
-│   ├── normalizer.py          # Devanagari corruption detector & reversible normalizer
-│   └── ocr_pipeline.py        # PyMuPDF native extraction + corruption-triggered EasyOCR fallback
-├── retrieval/                 # [Next] SQLite FTS5 + FAISS HNSW + adaptive RRF
-├── rerank/                    # [Next] Cross-Encoder + BM25 hard-negative mining
-├── verify/                    # [Next] Hybrid NLI + symbolic claim verifier
-└── meetings/                  # [Next] LoRA + class-weighted sequence-aware role classifier
-```
-
-## Benchmarks
-
-### Novelty #1 — Devanagari-Aware PDF/OCR Integrity (`lextrace.ingestion.normalizer`)
-
-| Test Case | Before (ws-norm CER) | After Normalizer | Change | Numbers OK | Negations OK |
+| Scan / Test Case | Before (ws-norm CER) | After Normalizer | Change | Numbers OK | Negations OK |
 | --- | ---: | ---: | ---: | :---: | :---: |
-| English OCR scan | `0.0063` | `0.0063` | `0.0%` | Yes | Yes |
-| Hindi OCR scan | `0.0977` | **`0.0130`** | **`-86.7%`** | **Yes** | **Yes** |
+| English OCR scan | `0.0063` | `0.0063` | `0.0%` | ✅ | ✅ |
+| Hindi OCR scan | `0.0977` | **`0.0130`** | **`-86.7%`** | ✅ | ✅ |
 
-- **Corruption detector (`detect_pdf_text_corruption`):** 4/4 accurate on synthetic and statutory PDFs, catching 38 illegal leading short-`i` matras (`िहीं`, `िून्`, `विवित`) on legacy-encoded Hindi statutory PDF text and auto-routing to EasyOCR.
+- **Corruption Detector:** **4 / 4 accurate** — caught **38 illegal leading short-`i` matras** (`िहीं`, `िून्`, `विवित`) on legacy-encoded Hindi statutory PDF text and auto-routed to EasyOCR.
 
-### Novelty #2 — SQLite FTS5 + Query-Aware Adaptive Hybrid Retrieval (`lextrace.retrieval`)
+### 2. SQLite FTS5 + Query-Aware Adaptive Hybrid Retrieval (`lextrace.retrieval`)
 
-Benchmarked across 10 legal evaluation queries on **244 records / 1,000,000 words / 5,617 chunks** (`FTS5` index built in **0.43s**, **14.4 MB** on disk):
+Benchmarked across 10 legal evaluation queries on **244 records / 1,000,000 words / 5,617 chunks** (`FTS5` index built in **`0.43s`**, **`14.4 MB`** on disk):
 
 | Retriever | Doc R@5 | Doc MRR@5 | Passage R@5 | Passage MRR@5 | Mean Sparse Latency |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Fixed Hybrid RRF (`BM25Okapi + Dense`) | `1.0000` | `0.8583` | `0.6500` | `0.5700` | `22.73 ms` |
-| **SQLite FTS5 BM25 only (Porter + Unicode61)** | `1.0000` | **`0.9333`** | **`0.8000`** | **`0.6833`** | **`13.74 ms` (-39.6%)** |
-| **Adaptive Hybrid (`FTS5 + Dense + Q-RRF`)** | `1.0000` | **`0.8833`** (+0.025) | **`0.8000`** (+0.150) | **`0.6533`** (+0.083) | **`13.74 ms`** |
+| **SQLite FTS5 BM25 only** *(Porter + Unicode61)* | `1.0000` | **`0.9333`** | **`0.8000`** | **`0.6833`** | **`13.74 ms` (-39.6%)** |
+| **Adaptive Hybrid (`FTS5 + Dense + Q-RRF`)** | `1.0000` | **`0.8833`** *(+0.025)* | **`0.8000`** *(+0.150)* | **`0.6533`** *(+0.083)* | **`13.74 ms`** |
 
-### Novelty #3 — Hybrid NLI + Symbolic Claim Verifier (`lextrace.verify`)
+---
 
-Two-stage legal claim verification combining:
-- **Stage 0 (Tenant Isolation):** Blocks cross-tenant citations *before* inspecting or exposing passage text.
-- **Stage 1 (Symbolic Checks):** Canonical Devanagari/Indian-comma currency parsing (`४,८०,०००` == `480,000`), ISO/word/slash date normalization, court-vs-party attribution checks, missing-date denials, and public-authority scope guards.
-- **Stage 2 (Neural NLI + Calibrated Abstention):** Pluggable Cross-Encoder NLI (`cross-encoder/nli-deberta-v3-small`) returning `supported`, `unsupported`, or `needs_review` when confidence or margin falls below threshold.
+## 🏗 Architecture
 
-### Novelty #4 — LoRA + Class-Weighted Focal Loss Meeting Classifier (`lextrace.meetings`)
+<p align="center">
+  <img src="docs/assets/architecture_diagram.jpg" alt="LexTrace Pipeline Architecture" width="100%" />
+</p>
 
-Targets the baseline DistilBERT minority-role bottleneck (`DOCUMENT_STATUS` F1 `0.38` vs. `LEGAL_REFERENCE` `1.00`):
-- **Smoothed inverse-frequency weighting + `FocalLoss(gamma=2.0)`** (`losses.py`) to focus gradients on hard confusable boundaries.
-- **Speaker- & discourse-position context formatting** + **optional PEFT LoRA adapters** (`classifier.py`) with revision/cancellation-aware structured minutes preserving `"not stated"` fields.
+Every stage operates behind **hard multi-tenant boundaries** (`lextrace.isolation`) covering documents, meeting transcripts, generated minutes, and tenant/version-scoped caches.
 
-## License
+---
 
-MIT
+## ✨ Core Novelties
+
+| # | Module | What It Solves |
+| :---: | --- | --- |
+| **1** | `lextrace.ingestion` | **Devanagari-Safe OCR Integrity** — Detects broken legacy Hindi PDF font cmaps, auto-routes corrupted/scanned pages to EasyOCR, applies reversible Devanagari↔ASCII digit/danda normalization (`४,८०,०००` → `4,80,000`, `हैI` → `है।`, `2O26` → `2026`), and raises negation/amount safety alarms (`not` / `नहीं`). |
+| **2** | `lextrace.retrieval` | **SQLite FTS5 + Adaptive Weighted RRF** — Disk-backed, thread-safe FTS5 BM25 store supporting incremental inserts, dehyphenated compound legal terms (`time-barred` → `"time barred" OR "timebarred"`), quoted statutory phrase clauses (`"section 74"`), density-aware query intent classification, and optional min-max score-blended fusion. |
+| **3** | `lextrace.verify` | **Hybrid NLI + Symbolic Claim Verifier** — Three-stage verifier: (0) tenant isolation before reading text, (1) canonical currency/ISO-date/attribution/missing-date/scope checks, and (2) pluggable Cross-Encoder NLI (`cross-encoder/nli-deberta-v3-small`) with **calibrated abstention** returning `needs_review` instead of guessing. |
+| **4** | `lextrace.meetings` | **LoRA + Class-Weighted FocalLoss Classifier** — Targets minority-role bottlenecks (`DOCUMENT_STATUS` vs. `FACT`) using smoothed inverse-sqrt class weights, `FocalLoss(gamma=2.0)`, speaker/discourse-position context formatting, optional PEFT LoRA adapters, and stem-aware revision/cancellation detection in structured minutes. |
+
+---
+
+## 🚀 Quick Start
+
+```powershell
+git clone https://github.com/aihikbasu/Lextrace.git
+cd Lextrace
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# Core package + tests
+pip install -e ".[dev]"
+python scripts/generate_synthetic_fixtures.py
+pytest -v
+
+# Optional: OCR, neural retrieval, NLI & LoRA training dependencies
+pip install -e ".[ml,dev]"
+```
+
+> **Data Policy:** This repository contains **zero private or third-party restricted datasets**. Use public sources (e.g., [India Code](https://www.indiacode.nic.in) statutory Acts, public court judgments) or run `scripts/generate_synthetic_fixtures.py` to generate fictional test PDFs and meeting transcripts locally.
+
+---
+
+## 📂 Repository Structure
+
+```text
+Lextrace/
+├── docs/
+│   ├── assets/                # Hero banner, architecture diagram & benchmark card
+│   ├── TECHNICAL_REPORT.pdf   # 2-page technical report
+│   └── VAIDH_README.md        # Legacy end-to-end app guide
+├── src/lextrace/
+│   ├── config.py              # Paths & tenant defaults
+│   ├── isolation.py           # Tenant access control & scoped JSON caching
+│   ├── ingestion/             # Novelty #1: Devanagari corruption guard & normalizer
+│   ├── retrieval/             # Novelty #2: SQLite FTS5 store & adaptive weighted RRF
+│   ├── verify/                # Novelty #3: Symbolic + Neural NLI verifier w/ abstention
+│   └── meetings/              # Novelty #4: FocalLoss, LoRA & structured minutes
+├── scripts/
+│   └── generate_synthetic_fixtures.py
+├── tests/                     # 21/21 passing unit tests
+├── app.py                     # Interactive Streamlit legal AI workspace
+└── pyproject.toml
+```
+
+---
+
+<div align="center">
+  <sub>Built with ❤️ by <a href="https://github.com/aihikbasu"><b>Aihik Basu</b></a> • Licensed under the MIT License</sub>
+</div>
