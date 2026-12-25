@@ -1,5 +1,10 @@
-"""Hybrid NLI + symbolic legal claim verification with calibrated abstention."""
+"""Hybrid NLI + symbolic legal claim verification and cryptographic citation ledger."""
 
+from lextrace.verify.citation_ledger import (
+    CitationEntry,
+    CitationLedger,
+    DriftReport,
+)
 from lextrace.verify.hybrid_verifier import (
     HybridClaimVerifier,
     VerificationResult,
@@ -13,6 +18,9 @@ from lextrace.verify.symbolic import (
 )
 
 __all__ = [
+    "CitationEntry",
+    "CitationLedger",
+    "DriftReport",
     "HybridClaimVerifier",
     "SymbolicCheckOutput",
     "VerificationResult",
